@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>日程管理</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="侧边导航">
+      <div class="brand">
+        <div class="brand-mark">日</div>
+        <div>
+          <h1>日程管理</h1>
+          <p>轻量任务时间线</p>
+        </div>
+      </div>
+
+      <nav class="nav-section" aria-label="时间范围">
+        <button class="nav-item" type="button" data-filter="today">
+          <span class="icon">☀</span>
+          <span>今天</span>
+        </button>
+        <button class="nav-item active" type="button" data-filter="week">
+          <span class="icon">7</span>
+          <span>最近 7 天</span>
+        </button>
+        <button class="nav-item" type="button" data-filter="month">
+          <span class="icon">30</span>
+          <span>最近一个月</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-group">
+        <div class="group-head">
+          <p class="group-title">清单</p>
+          <div class="group-actions" aria-label="清单管理">
+            <button class="mini-button" type="button" data-add-kind="list" title="添加清单">+</button>
+            <button class="mini-button" type="button" data-remove-kind="list" title="删除选中的清单">-</button>
+          </div>
+        </div>
+        <div class="group-items" id="listNav"></div>
+      </div>
+
+      <div class="sidebar-group">
+        <div class="group-head">
+          <p class="group-title">标签</p>
+          <div class="group-actions" aria-label="标签管理">
+            <button class="mini-button" type="button" data-add-kind="tag" title="添加标签">+</button>
+            <button class="mini-button" type="button" data-remove-kind="tag" title="删除选中的标签">-</button>
+          </div>
+        </div>
+        <div class="group-items" id="tagNav"></div>
+      </div>
+
+      <button class="settings-button" type="button" id="settingsButton">
+        <span class="icon">⚙</span>
+        <span>设置</span>
+      </button>
+    </aside>
+
+    <main class="main-panel">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">全部空间</p>
+          <h2>所有任务</h2>
+        </div>
+        <div class="top-actions">
+          <div class="range-switcher" aria-label="日期切换">
+            <button class="range-button active" type="button" data-range="week">最近 7 天</button>
+            <button class="range-button" type="button" data-range="month">最近一个月</button>
+          </div>
+          <label class="search-box">
+            <span>⌕</span>
+            <input id="searchInput" type="search" placeholder="搜索任务">
+          </label>
+          <button class="icon-button" type="button" id="reminderButton" title="提醒">⏱</button>
+          <button class="icon-button" type="button" id="filterButton" title="筛选">⎇</button>
+        </div>
+      </header>
+
+      <section class="content-card" aria-live="polite">
+        <div class="task-list-panel">
+          <div class="panel-heading">
+            <h3>任务列表</h3>
+            <span id="taskCount">0 项</span>
+          </div>
+          <div class="task-list" id="taskList"></div>
+        </div>
+
+        <div class="timeline-panel">
+          <div class="timeline-header" id="timelineHeader"></div>
+          <div class="timeline-grid" id="timelineGrid"></div>
+          <div class="month-calendar hidden" id="monthCalendar"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <button class="add-button" type="button" id="addButton" aria-label="新增任务">+</button>
+
+  <div class="drawer hidden" id="settingsPanel" aria-label="设置面板">
+    <div class="drawer-head">
+      <h3>设置</h3>
+      <button class="icon-button" type="button" data-close="settingsPanel">×</button>
+    </div>
+    <label class="toggle-row">
+      <span>显示完成任务</span>
+      <input type="checkbox" id="showDoneToggle" checked>
+    </label>
+    <label class="toggle-row">
+      <span>紧凑任务行</span>
+      <input type="checkbox" id="compactToggle">
+    </label>
+  </div>
+
+  <div class="modal-backdrop hidden" id="taskModal">
+    <form class="modal" id="taskForm">
+      <div class="modal-head">
+        <h3>新增任务</h3>
+        <button class="icon-button" type="button" data-close="taskModal">×</button>
+      </div>
+      <label>
+        <span>任务名称</span>
+        <input id="taskTitle" type="text" required maxlength="32" placeholder="例如：整理周会材料">
+      </label>
+      <div class="form-grid">
+        <label>
+          <span>日期</span>
+          <input id="taskDate" type="date" required>
+        </label>
+        <label>
+          <span>清单</span>
+          <select id="taskListName">
+            <option>工作</option>
+            <option>个人</option>
+          </select>
+        </label>
+      </div>
+      <label>
+        <span>标签</span>
+        <select id="taskTag">
+          <option>紧急</option>
+          <option>阅读</option>
+          <option>无</option>
+        </select>
+      </label>
+      <button class="primary-button" type="submit">添加任务</button>
+    </form>
+  </div>
+
+  <div class="modal-backdrop hidden" id="groupModal">
+    <form class="modal" id="groupForm">
+      <div class="modal-head">
+        <h3 id="groupModalTitle">新增</h3>
+        <button class="icon-button" type="button" data-close="groupModal">×</button>
+      </div>
+      <label>
+        <span id="groupFieldLabel">名称</span>
+        <input id="groupName" type="text" required maxlength="16" placeholder="输入名称">
+      </label>
+      <button class="primary-button" type="submit">保存</button>
+    </form>
+  </div>
+</body>
+</html>
